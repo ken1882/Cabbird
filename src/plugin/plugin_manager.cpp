@@ -3601,7 +3601,7 @@ CabbirdStatusV1 CABBIRD_CALL WasPressedV1(
     return InvokeUiResourceService(user, [&](PluginServiceContext& context) {
         if (context.input == nullptr) return StatusV1(CABBIRD_STATUS_V1_UNAVAILABLE, "input is not ready");
         *pressed = context.input->WasPressed(
-            cabbird::InputControl::ForKey(static_cast<cabbird::InputKey>(virtual_key))) ? 1 : 0;
+            cabbird::InputControlForVirtualKey(static_cast<std::uint16_t>(virtual_key))) ? 1 : 0;
         return StatusV1(CABBIRD_STATUS_V1_OK);
     });
 }
@@ -3629,7 +3629,7 @@ CabbirdStatusV1 CABBIRD_CALL RegisterHotkeyV1(
         if (context.input == nullptr) return StatusV1(CABBIRD_STATUS_V1_UNAVAILABLE, "input is not ready");
         cabbird::HotkeySpec request;
         request.id = std::string(ServiceString(spec->id));
-        request.trigger = cabbird::InputControl::ForKey(static_cast<cabbird::InputKey>(spec->virtual_key));
+        request.trigger = cabbird::InputControlForVirtualKey(static_cast<std::uint16_t>(spec->virtual_key));
         request.modifiers = spec->modifiers;
         request.exact_modifiers = (spec->flags & CABBIRD_HOTKEY_V1_ALLOW_EXTRA_MODIFIERS) == 0;
         request.capture_policy = (spec->flags & CABBIRD_HOTKEY_V1_ALLOW_WHILE_UI_CAPTURED) != 0
@@ -4652,7 +4652,9 @@ void PluginManager::LogImpl(
     GetLocalTime(&time);
     line << std::setfill('0') << std::setw(2) << time.wHour << ':' << std::setw(2) << time.wMinute
          << ':' << std::setw(2) << time.wSecond << " [pid " << GetCurrentProcessId() << "] ["
-         << LevelName(level) << "] " << message;
+         << LevelName(level) << ']';
+    if (!plugin_id.empty() && message.find(plugin_id) == std::string::npos) line << " [" << plugin_id << ']';
+    line << ' ' << message;
     const std::string rendered = line.str();
     {
         std::scoped_lock events_lock(events_mutex_);

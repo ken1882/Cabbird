@@ -218,7 +218,6 @@ struct PlatformUiState final {
     PlatformUiDiagnosticsTab diagnostics_tab{PlatformUiDiagnosticsTab::Overview};
     std::string search;
     std::string selected_plugin_id;
-    std::string diagnostics_plugin_id;
     std::string diagnostics_log_filter;
     // A shell preference, kept in sync with PluginManager's persisted UI state.
     std::unordered_set<std::string> favorite_plugin_ids;

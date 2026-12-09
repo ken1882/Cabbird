@@ -334,3 +334,10 @@ Worker 负责。返回失败或超时会隔离该 generation 并保留 DLL/conte
 
 场景和受控对象身份变化使旧请求失效。插件必须在动作完成、失败、取消、关闭时 release；Scope 停止会自动撤销遗漏的请求。
 宿主不调用插件回调；原生 Hook 由适配器 generation 持有、排空后移除，临时检查标志在原生回调返回前恢复。
+
+## 13. IL2CPP v2
+
+`cabbird.unity.il2cpp` 版本 2 保留版本 1 服务前缀，增加 `with_runtime_v2`。
+回调收到的 `CabbirdIl2CppApiV2` 包含未改动的 `v1` 表和对象分配、字段写入、数组创建、
+类型尺寸与虚方法等运行时导出。调用前检查外层 `struct_size`、`api_version` 和所需函数指针。
+表只在当前同步回调中借用，不能保存在插件 context；跨回调对象仍需 GC 根。

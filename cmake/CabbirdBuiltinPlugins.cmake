@@ -1,6 +1,13 @@
 # Built-in package declarations. cabbird_add_plugin owns staging and installation.
 
 if(CABBIRD_BUILD_BUILTIN_PLUGINS)
+cabbird_add_plugin(HomeAutomation
+    SOURCES plugins/HomeAutomation/plugin.cpp
+    MANIFEST plugins/HomeAutomation/manifest.json
+    PACKAGE_NAME HomeAutomation)
+target_link_libraries(HomeAutomation PRIVATE nlohmann_json::nlohmann_json)
+target_compile_options(HomeAutomation PRIVATE /utf-8)
+
 cabbird_add_plugin(EntityOverlay
     SOURCES plugins/EntityOverlay/plugin.cpp
     MANIFEST plugins/EntityOverlay/manifest.json

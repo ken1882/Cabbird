@@ -4779,12 +4779,10 @@ private:
 
         const auto events = plugins_.Events();
         const std::string_view text_filter(log_filter_.data());
-        const std::string_view plugin_filter(model_.State().diagnostics_plugin_id);
         std::vector<std::size_t> filtered;
         filtered.reserve(events.size());
         for (std::size_t index = 0; index < events.size(); ++index) {
             if (!text_filter.empty() && events[index].find(text_filter) == std::string::npos) continue;
-            if (!plugin_filter.empty() && events[index].find(plugin_filter) == std::string::npos) continue;
             filtered.push_back(index);
         }
         ImGui::SameLine();
@@ -6918,9 +6916,11 @@ private:
     }
 
     void OpenPluginLogs(std::string_view plugin_id) {
-        model_.State().route = Route::Diagnostics;
-        model_.State().diagnostics_tab = DiagnosticTab::Logs;
-        model_.State().diagnostics_plugin_id = std::string(plugin_id);
+        auto& state = model_.State();
+        state.route = Route::Diagnostics;
+        state.diagnostics_tab = DiagnosticTab::Logs;
+        state.diagnostics_log_filter = plugin_id;
+        SyncInputBuffers();
         status_ = Text(cabbird::MessageId::OperationLogsFiltered);
         status_failure_ = false;
     }

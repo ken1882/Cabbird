@@ -161,15 +161,18 @@ struct Api {
     const char* (*il2cpp_type_get_name)(const Il2CppType*);
     Il2CppClass* (*il2cpp_type_get_class_or_element_class)(const Il2CppType*);
     int (*il2cpp_type_get_type)(const Il2CppType*);
+    bool (*il2cpp_type_is_byref)(const Il2CppType*);
     Il2CppObject* (*il2cpp_type_get_object)(const Il2CppType*);
 
     // -- object / string / array -------------------------------------------
     Il2CppObject* (*il2cpp_object_new)(Il2CppClass*);
+    const MethodInfo* (*il2cpp_object_get_virtual_method)(Il2CppObject*, const MethodInfo*);
     Il2CppClass* (*il2cpp_object_get_class)(Il2CppObject*);
     std::uint32_t (*il2cpp_object_get_size)(Il2CppObject*);
     void* (*il2cpp_object_unbox)(Il2CppObject*);
     Il2CppObject* (*il2cpp_value_box)(Il2CppClass*, void*);
     Il2CppObject* (*il2cpp_string_new)(const char*);
+    Il2CppObject* (*il2cpp_string_new_len)(const char*, std::uint32_t);
     Il2CppObject* (*il2cpp_string_new_utf16)(const Il2CppChar*, std::int32_t);
     std::int32_t (*il2cpp_string_length)(Il2CppObject*);
     Il2CppChar* (*il2cpp_string_chars)(Il2CppObject*);

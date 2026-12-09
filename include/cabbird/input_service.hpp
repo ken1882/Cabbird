@@ -113,6 +113,18 @@ struct InputControl final {
             control.code < kInputMouseButtonCount);
 }
 
+// Win32 VK mouse codes name mouse controls, not keyboard array positions.
+[[nodiscard]] constexpr InputControl InputControlForVirtualKey(std::uint16_t key) noexcept {
+    switch (key) {
+    case 0x01: return InputControl::ForMouse(InputMouseButton::Left);
+    case 0x02: return InputControl::ForMouse(InputMouseButton::Right);
+    case 0x04: return InputControl::ForMouse(InputMouseButton::Middle);
+    case 0x05: return InputControl::ForMouse(InputMouseButton::X1);
+    case 0x06: return InputControl::ForMouse(InputMouseButton::X2);
+    default: return InputControl::ForKey(key);
+    }
+}
+
 struct InputSnapshot final {
     std::uint64_t frame{};
     std::uint64_t sequence{};

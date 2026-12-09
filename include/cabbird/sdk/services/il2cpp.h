@@ -4,6 +4,8 @@
 
 #define CABBIRD_IL2CPP_SERVICE_V1_ID "cabbird.unity.il2cpp"
 #define CABBIRD_IL2CPP_SERVICE_V1_VERSION 1u
+#define CABBIRD_IL2CPP_SERVICE_V2_ID CABBIRD_IL2CPP_SERVICE_V1_ID
+#define CABBIRD_IL2CPP_SERVICE_V2_VERSION 2u
 
 /* Opaque identities only; no engine structure layouts are public. C++ aliases
  * share the host runtime facade's existing opaque types, not its implementation. */
@@ -102,6 +104,50 @@ typedef struct CabbirdIl2CppServiceV1 {
     CabbirdStatusV1 (CABBIRD_CALL *release_handles)(
         void* user, const CabbirdIl2CppGCHandleV1* handles, size_t count);
 } CabbirdIl2CppServiceV1;
+/* V2 is a separate table. V1 stays byte-for-byte unchanged. Borrow only during
+ * with_runtime; managed references retained after the callback require GC handles.
+ * Field setters follow IL2CPP: direct object pointer for references, address of
+ * native storage for primitive/value fields. Metadata and value sizes must match.
+ * A successful V2 admission guarantees all V1 and V2 function entries are non-null,
+ * including the V1 introspection tail (class_get_methods, method_get_name,
+ * method_get_param_count, field_static_get_value, field_get_flags,
+ * method_get_return_type and method_get_flags). V1 keeps its optional tail policy. */
+typedef struct CabbirdIl2CppApiV2 {
+    uint32_t struct_size;
+    uint32_t api_version;
+    CabbirdIl2CppApiV1 v1;
+    CabbirdIl2CppObjectV1* (CABBIRD_CALL *il2cpp_object_new)(CabbirdIl2CppClassV1*);
+    void (CABBIRD_CALL *il2cpp_field_set_value)(CabbirdIl2CppObjectV1*, CabbirdFieldInfoV1*, void*);
+    CabbirdIl2CppObjectV1* (CABBIRD_CALL *il2cpp_array_new)(CabbirdIl2CppClassV1*, size_t);
+    bool (CABBIRD_CALL *il2cpp_class_is_valuetype)(const CabbirdIl2CppClassV1*);
+    bool (CABBIRD_CALL *il2cpp_class_is_enum)(const CabbirdIl2CppClassV1*);
+    int32_t (CABBIRD_CALL *il2cpp_class_value_size)(CabbirdIl2CppClassV1*, uint32_t*);
+    int32_t (CABBIRD_CALL *il2cpp_class_instance_size)(CabbirdIl2CppClassV1*);
+    CabbirdIl2CppClassV1* (CABBIRD_CALL *il2cpp_class_from_type)(const CabbirdIl2CppTypeV1*);
+    const char* (CABBIRD_CALL *il2cpp_class_get_name)(CabbirdIl2CppClassV1*);
+    const char* (CABBIRD_CALL *il2cpp_class_get_namespace)(CabbirdIl2CppClassV1*);
+    size_t (CABBIRD_CALL *il2cpp_field_get_offset)(CabbirdFieldInfoV1*);
+    CabbirdIl2CppClassV1* (CABBIRD_CALL *il2cpp_method_get_class)(const CabbirdMethodInfoV1*);
+    bool (CABBIRD_CALL *il2cpp_type_is_byref)(const CabbirdIl2CppTypeV1*);
+    const CabbirdMethodInfoV1* (CABBIRD_CALL *il2cpp_object_get_virtual_method)(CabbirdIl2CppObjectV1*, const CabbirdMethodInfoV1*);
+    CabbirdIl2CppObjectV1* (CABBIRD_CALL *il2cpp_string_new_len)(const char*, uint32_t);
+    size_t (CABBIRD_CALL *il2cpp_image_get_class_count)(const CabbirdIl2CppImageV1*);
+    CabbirdIl2CppClassV1* (CABBIRD_CALL *il2cpp_image_get_class)(const CabbirdIl2CppImageV1*, size_t);
+    CabbirdIl2CppClassV1* (CABBIRD_CALL *il2cpp_class_get_element_class)(CabbirdIl2CppClassV1*);
+} CabbirdIl2CppApiV2;
+
+typedef CabbirdStatusV1 (CABBIRD_CALL *CabbirdIl2CppCallbackV2)(void* user, const CabbirdIl2CppApiV2* api);
+
+typedef struct CabbirdIl2CppServiceV2 {
+    uint32_t struct_size;
+    uint32_t service_version;
+    void* user;
+    /* Prefix is binary-compatible with CabbirdIl2CppServiceV1. */
+    CabbirdStatusV1 (CABBIRD_CALL *with_runtime)(void* user, CabbirdIl2CppCallbackV1 callback, void* callback_user);
+    CabbirdStatusV1 (CABBIRD_CALL *release_handles)(void* user, const CabbirdIl2CppGCHandleV1* handles, size_t count);
+    CabbirdStatusV1 (CABBIRD_CALL *with_runtime_v2)(void* user, CabbirdIl2CppCallbackV2 callback, void* callback_user);
+} CabbirdIl2CppServiceV2;
+
 #ifdef __cplusplus
 }
 #endif

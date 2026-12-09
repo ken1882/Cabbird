@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "game": "ap",
+  "module": "GameAssembly.dll",
+  "section": "il2cpp",
+  "contract": "cabbird.home.mill.v1",
+  "layout": {
+    "millGroupId": 14,
+    "itemTypeLow": 300,
+    "itemTypeHigh": 360
+  },
+  "symbols": []
+}

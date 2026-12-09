@@ -104,14 +104,17 @@ void ResolveAll() {
     CABBIRD_RESOLVE_IL2CPP(il2cpp_type_get_name);
     CABBIRD_RESOLVE_IL2CPP(il2cpp_type_get_class_or_element_class);
     CABBIRD_RESOLVE_IL2CPP(il2cpp_type_get_type);
+    CABBIRD_RESOLVE_IL2CPP(il2cpp_type_is_byref);
     CABBIRD_RESOLVE_IL2CPP(il2cpp_type_get_object);
     // object / string / array
     CABBIRD_RESOLVE_IL2CPP(il2cpp_object_new);
+    CABBIRD_RESOLVE_IL2CPP(il2cpp_object_get_virtual_method);
     CABBIRD_RESOLVE_IL2CPP(il2cpp_object_get_class);
     CABBIRD_RESOLVE_IL2CPP(il2cpp_object_get_size);
     CABBIRD_RESOLVE_IL2CPP(il2cpp_object_unbox);
     CABBIRD_RESOLVE_IL2CPP(il2cpp_value_box);
     CABBIRD_RESOLVE_IL2CPP(il2cpp_string_new);
+    CABBIRD_RESOLVE_IL2CPP(il2cpp_string_new_len);
     CABBIRD_RESOLVE_IL2CPP(il2cpp_string_new_utf16);
     CABBIRD_RESOLVE_IL2CPP(il2cpp_string_length);
     CABBIRD_RESOLVE_IL2CPP(il2cpp_string_chars);

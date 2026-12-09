@@ -385,7 +385,7 @@ struct ServiceEndpoint final : std::enable_shared_from_this<ServiceEndpoint> {
     CabbirdUnityEntitiesServiceV1 entities{};
     CabbirdUnityPlayerServiceV1 player{};
     CabbirdUnityPlayerTeleportServiceV1 teleport{};
-    CabbirdIl2CppServiceV1 il2cpp{};
+    CabbirdIl2CppServiceV2 il2cpp_v2{};
     CabbirdUnityMetadataServiceV1 metadata{};
     CabbirdUnityPlayerMotionServiceV1 motion{};
 
@@ -7570,6 +7570,70 @@ bool ExportApi(CabbirdIl2CppApiV1& api) {
         !api.il2cpp_method_get_param_count) return false;
     return true;
 }
+bool ExportApiV2(CabbirdIl2CppApiV2& api) {
+    api.struct_size = sizeof(api);
+    api.api_version = 2;
+    if (!ExportApi(api.v1)) return false;
+    // V1 retains its historical optional tail. V2 requires the complete
+    // introspection contract once, before any consumer callback is admitted.
+    if (!api.v1.il2cpp_field_static_get_value || !api.v1.il2cpp_field_get_flags ||
+        !api.v1.il2cpp_method_get_return_type || !api.v1.il2cpp_method_get_flags)
+        return false;
+    const auto& native = il2cpp::Functions();
+    api.il2cpp_object_new = native.il2cpp_object_new;
+    if (!api.il2cpp_object_new) return false;
+    api.il2cpp_field_set_value = native.il2cpp_field_set_value;
+    if (!api.il2cpp_field_set_value) return false;
+    api.il2cpp_array_new = native.il2cpp_array_new;
+    if (!api.il2cpp_array_new) return false;
+    api.il2cpp_class_is_valuetype = native.il2cpp_class_is_valuetype;
+    if (!api.il2cpp_class_is_valuetype) return false;
+    api.il2cpp_class_is_enum = native.il2cpp_class_is_enum;
+    if (!api.il2cpp_class_is_enum) return false;
+    api.il2cpp_class_value_size = native.il2cpp_class_value_size;
+    if (!api.il2cpp_class_value_size) return false;
+    api.il2cpp_class_instance_size = native.il2cpp_class_instance_size;
+    if (!api.il2cpp_class_instance_size) return false;
+    api.il2cpp_class_from_type = native.il2cpp_class_from_type;
+    if (!api.il2cpp_class_from_type) return false;
+    api.il2cpp_class_get_name = native.il2cpp_class_get_name;
+    if (!api.il2cpp_class_get_name) return false;
+    api.il2cpp_class_get_namespace = native.il2cpp_class_get_namespace;
+    if (!api.il2cpp_class_get_namespace) return false;
+    api.il2cpp_field_get_offset = native.il2cpp_field_get_offset;
+    if (!api.il2cpp_field_get_offset) return false;
+    api.il2cpp_method_get_class = native.il2cpp_method_get_class;
+    if (!api.il2cpp_method_get_class) return false;
+    api.il2cpp_type_is_byref = native.il2cpp_type_is_byref;
+    if (!api.il2cpp_type_is_byref) return false;
+    api.il2cpp_object_get_virtual_method = native.il2cpp_object_get_virtual_method;
+    if (!api.il2cpp_object_get_virtual_method) return false;
+    api.il2cpp_string_new_len = native.il2cpp_string_new_len;
+    if (!api.il2cpp_string_new_len) return false;
+    api.il2cpp_image_get_class_count = native.il2cpp_image_get_class_count;
+    if (!api.il2cpp_image_get_class_count) return false;
+    api.il2cpp_image_get_class = native.il2cpp_image_get_class;
+    if (!api.il2cpp_image_get_class) return false;
+    api.il2cpp_class_get_element_class = native.il2cpp_class_get_element_class;
+    if (!api.il2cpp_class_get_element_class) return false;
+    return true;
+}
+CabbirdStatusV1 CABBIRD_CALL WithRuntimeV2(void*, CabbirdIl2CppCallbackV2 callback, void* user) {
+    if (!callback) return Status(CABBIRD_STATUS_V1_INVALID_ARGUMENT, "null runtime callback");
+    if (!g_published.load()) return Status(CABBIRD_STATUS_V1_UNAVAILABLE, "IL2CPP service revoked");
+    const auto game_thread = g_game_thread.load();
+    if (!game_thread || GetCurrentThreadId() != game_thread || g_active_tick_callback_state.Get() == nullptr)
+        return Status(CABBIRD_STATUS_V1_PERMISSION_DENIED, "IL2CPP invocation requires the observed Game domain");
+    try {
+        if (!il2cpp::Ready() && !il2cpp::Initialize())
+            return Status(CABBIRD_STATUS_V1_UNAVAILABLE, "IL2CPP runtime not loaded");
+        il2cpp::ThreadScope thread;
+        if (!thread.attached()) return Status(CABBIRD_STATUS_V1_UNAVAILABLE, "IL2CPP attach failed");
+        CabbirdIl2CppApiV2 api{};
+        if (!ExportApiV2(api)) return Status(CABBIRD_STATUS_V1_UNAVAILABLE, "required IL2CPP V2 export missing");
+        return callback(user, &api);
+    } catch (...) { return Status(CABBIRD_STATUS_V1_FAILED, "exception in IL2CPP V2 callback"); }
+}
 CabbirdStatusV1 CABBIRD_CALL WithRuntime(void*, CabbirdIl2CppCallbackV1 callback, void* user) {
     if (!callback) return Status(CABBIRD_STATUS_V1_INVALID_ARGUMENT, "null runtime callback");
     if (!g_published.load()) return Status(CABBIRD_STATUS_V1_UNAVAILABLE, "IL2CPP service revoked");
@@ -9795,9 +9859,10 @@ void ServiceEndpoint::InitializeTables() {
     teleport = {sizeof(teleport), CABBIRD_UNITY_PLAYER_TELEPORT_SERVICE_V1_VERSION, this,
         &ServiceEntry<&unity_adapter_teleport_detail::TeleportEntryPosition>,
         &ServiceEntry<&unity_adapter_teleport_detail::TeleportEntryState>};
-    il2cpp = {sizeof(il2cpp), CABBIRD_IL2CPP_SERVICE_V1_VERSION, this,
+    il2cpp_v2 = {sizeof(il2cpp_v2), CABBIRD_IL2CPP_SERVICE_V2_VERSION, this,
         &ServiceEntry<&unity_adapter_il2cpp_detail::WithRuntime>,
-        &ServiceEntry<&unity_adapter_il2cpp_detail::ReleaseHandles>};
+        &ServiceEntry<&unity_adapter_il2cpp_detail::ReleaseHandles>,
+        &ServiceEntry<&unity_adapter_il2cpp_detail::WithRuntimeV2>};
     metadata = {sizeof(metadata), CABBIRD_UNITY_METADATA_SERVICE_V1_VERSION, this,
         &ServiceEntry<&unity_adapter_il2cpp_detail::MetadataMethod>,
         &ServiceEntry<&unity_adapter_il2cpp_detail::MetadataField>};
@@ -9819,7 +9884,7 @@ std::array<ServiceTableView, 9> EndpointTables(const ServiceEndpoint& endpoint) 
              {CABBIRD_UNITY_ENTITIES_SERVICE_V1_ID, endpoint.entities.service_version, &endpoint.entities},
              {CABBIRD_UNITY_PLAYER_SERVICE_V1_ID, endpoint.player.service_version, &endpoint.player},
              {CABBIRD_UNITY_PLAYER_TELEPORT_SERVICE_V1_ID, endpoint.teleport.service_version, &endpoint.teleport},
-             {CABBIRD_IL2CPP_SERVICE_V1_ID, endpoint.il2cpp.service_version, &endpoint.il2cpp},
+             {CABBIRD_IL2CPP_SERVICE_V2_ID, endpoint.il2cpp_v2.service_version, &endpoint.il2cpp_v2},
              {CABBIRD_UNITY_METADATA_SERVICE_V1_ID, endpoint.metadata.service_version, &endpoint.metadata},
              {CABBIRD_UNITY_PLAYER_MOTION_SERVICE_V1_ID, endpoint.motion.service_version, &endpoint.motion}}};
 }
