@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "locale": "zh-CN",
+  "messages": {
+    "window.title": "简化输出循环",
+    "plugin.description": "简化部分角色操作，目前仅有让法兰塔的普通攻击必定追击",
+    "toggle.faranta": "法兰塔 - 普攻必定追击",
+    "toggle.logging": "记录技能状态",
+    "error.lua": "Lua 模块执行失败，详见运行日志"
+  }
+}

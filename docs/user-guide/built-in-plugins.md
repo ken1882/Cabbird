@@ -40,6 +40,7 @@
 | 奇波放生（Kibo Release） | `cabbird.kibo-release` | Cabbird | 按规则放生仓库奇波，并导出包裹、家园与奇波数据 |
 | 家园自动化（Home Automation） | `cabbird.home-automation` | Cabbird / Sakuya | 浇水、收获、补种、牧场与家园奖励，石磨加工作物，孵蛋、烹饪与制作商品 |
 | 自动购买（Auto Shop） | `cabbird.auto-shop` | Cabbird / Compeador | 家园与尤尼 NPC 商店按勾选、库存与保留余额自动购买 |
+| 简化输出循环（Easy Rotation） | `cabbird.easy-rotation` | Cabbird / Compeador | 法兰塔的普通攻击必定接上追击 |
 | 家园奇波排班（Home Kibo Planner） | `cabbird.home-kibo-planner` | 帕鲁 | 扫描家园岗位、推荐并执行派驻、一键撤回在岗奇波 |
 | 世界工具（World Tools） | `cabbird.world-tools` | Cabbird | 钓鱼、时间天气、画面控制、星脉恢复、迷雾与常用界面 |
 | 路线捕捉（Route Capture） | `sakuya.route-capture` | Sakuya | 附近、全图、补图鉴、记录点捕捉与击杀任务 |
@@ -610,3 +611,15 @@ BOSS 按 `EEntityType.KiBoBoss` 判定，变体读取 `MonsterData.SpecialTypePa
 余额只在窗口显示或购买运行中每秒刷新。
 
 保存项：当前页、勾选的商品与两种货币的保留额。
+
+## 简化输出循环（Easy Rotation）
+
+目前只有「法兰塔 - 普攻必定追击」一个开关。控制法兰塔时，普攻之后的点击改接追击第一段，
+追击每一段之后的点击接下一段，三段追击结束后的点击照常开始普攻；控制其他角色时不做任何改动。
+替换经游戏自身的 `SkillUtility.CastNextSkill` 发出，与手动接上追击相同；技能释放后游戏自己接上的追击不会被替换。
+
+插件把 `assets/easy_rotation.lua` 装入游戏的 Lua 环境运行。装入或执行失败时窗口显示提示，原因写入运行日志，
+5 秒后重试；游戏重新建立 Lua 环境后自动重新装入。开发者模式下另有「记录技能状态」开关，
+把每次技能状态变化与替换写入运行日志。
+
+保存项：两个开关。

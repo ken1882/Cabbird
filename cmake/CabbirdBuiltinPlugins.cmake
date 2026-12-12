@@ -117,6 +117,12 @@ cabbird_add_plugin(AutoShop
     PACKAGE_NAME AutoShop)
 target_link_libraries(AutoShop PRIVATE nlohmann_json::nlohmann_json)
 
+cabbird_add_plugin(EasyRotation
+    SOURCES plugins/EasyRotation/plugin.cpp
+    MANIFEST plugins/EasyRotation/manifest.json
+    PACKAGE_NAME EasyRotation)
+target_link_libraries(EasyRotation PRIVATE nlohmann_json::nlohmann_json)
+
 cabbird_add_plugin(CombatTools
     SOURCES plugins/CombatTools/plugin.cpp
     MANIFEST plugins/CombatTools/manifest.json
